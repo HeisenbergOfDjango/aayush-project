@@ -104,6 +104,18 @@
 			 e.preventDefault();
         });
 		
+		/* ----------------------------------------------------------- */
+        /*  LINK TO CONTACT SECTION
+        /* ----------------------------------------------------------- */
+		
+		$('a[href="#contact"]').on("click", function(e) {
+			$("#main > section.active").removeClass("active");
+			$("#main > section#contact").addClass("active");
+			$(".stretchy-nav li.active, .navigation li.active").removeClass("active");
+			$(".stretchy-nav li:last-child, .navigation li:last-child").addClass("active");
+			e.preventDefault();
+        });
+		
         /* ----------------------------------------------------------- */
         /*  AJAX CONTACT FORM
         /* ----------------------------------------------------------- */
@@ -174,41 +186,58 @@
         /* ----------------------------------------------------------- */
  
         // MAIN NAVIGATION MENU
-        $(".navigation > li, .stretchy-nav > li").on("click", function(e) {
-            if (!$(this).hasClass("active")) {
-                var tabNum = $(this).index();
-                var nthChild = tabNum + 2;
-                $(".navigation > li.active, .stretchy-nav > li.active").removeClass("active");
-                $(this).addClass("active");
+        $(".navigation > li a, .stretchy-nav > li a").on("click", function(e) {
+            e.preventDefault();
+            var targetSection = $(this).attr("href");
+            
+            if (targetSection && targetSection !== "#" && targetSection !== "#0") {
+                // Remove active class from all navigation items
+                $(".navigation > li, .stretchy-nav > li").removeClass("active");
+                
+                // Add active class to clicked navigation item
+                $(this).closest("li").addClass("active");
+                
+                // Remove active class from all sections
                 $("#main > section.active").removeClass("active");
-                $("#main > section:nth-child(" + nthChild + ")").addClass("active");
-				stop_videos();
-				$(".cd-stretchy-nav").removeClass('lighter-in-portfolio');
+                
+                // Add active class to target section
+                $(targetSection).addClass("active");
+                
+                stop_videos();
+                $(".cd-stretchy-nav").removeClass('lighter-in-portfolio');
             }
-			e.preventDefault();
-			if (($('.project-info-container').hasClass('slide-in')) && ($(window).width() > 1024)){
-				setTimeout(function(){ 
-					$('.project-info-container').removeClass('slide-in');
-				$('.close-project').removeClass('is-visible');
-				if( is_firefox ) {
-					$('.portfolio-container').removeClass('slide-out').one('webkitTransitionEnd otransitionend oTransitionEnd msTransitionEnd transitionend', function(){
-						$('.portfolio-container').removeClass('overflow-hidden');
-					});
-				} else {
-					$('.portfolio-container').removeClass('slide-out');
-					$('.portfolio-container').removeClass('overflow-hidden');
-				}
-				}, 600);
-				
-			}
         });
 		
+		// Handle project portfolio items
+		if (($('.project-info-container').hasClass('slide-in')) && ($(window).width() > 1024)){
+			setTimeout(function(){ 
+				$('.project-info-container').removeClass('slide-in');
+			$('.close-project').removeClass('is-visible');
+			if( is_firefox ) {
+				$('.portfolio-container').removeClass('slide-out').one('webkitTransitionEnd otransitionend oTransitionEnd msTransitionEnd transitionend', function(){
+					$('.portfolio-container').removeClass('overflow-hidden');
+				});
+			} else {
+				$('.portfolio-container').removeClass('slide-out');
+				$('.portfolio-container').removeClass('overflow-hidden');
+			}
+			}, 600);
+		}
+		
 		/* ----------------------------------------------------------- */
-        /*  SHOW/HIDE SECTIONS
+        /*  SHOW/HIDE SECTIONS - Handle hash navigation on page load
         /* ----------------------------------------------------------- */
 		
-        if (window.location.hash && $('#link-' + window.location.hash.replace(/^#/, '')).length) {
-            $('#link-' + window.location.hash.replace(/^#/, '')).trigger('click');
+        if (window.location.hash) {
+            var hash = window.location.hash;
+            // Remove active from all sections
+            $("#main > section.active").removeClass("active");
+            // Add active to target section
+            $(hash).addClass("active");
+            
+            // Update navigation
+            $(".navigation > li, .stretchy-nav > li").removeClass("active");
+            $(hash + " a").closest("li").addClass("active");
         }
         window.userInteractionTimeout = null;
         window.userInteractionInHTMLArea = false;
@@ -256,56 +285,66 @@
 		
 		
 		/* ----------------------------------------------------------- */
-        /*  PORTFOLIO SHOW SLIDE
+        /*  NEW PROJECT CARDS SYSTEM
         /* ----------------------------------------------------------- */
+		
+		// Project data
+		var projectDetails = {
+			1: {
+				title: "HR Analytics Dashboard",
+				image: "img/projects/project-1.jpg",
+				description: "Developed a comprehensive Power BI dashboard to enhance HR analytics capabilities. Analyzed workforce trends, visualized turnover rates, hiring patterns, and employee satisfaction metrics. Enabled faster decision-making with real-time dashboards.",
+				tech: "Power BI, SQL, Excel",
+				achievement: "30% Reduction in Reporting Time",
+				role: "Data Analyst & Developer"
+			},
+			2: {
+				title: "E-Healthcare Platform",
+				image: "img/projects/project-2.jpg",
+				description: "Developed a comprehensive online medical subscription and pharmaceutical store platform. Designed and implemented the back-end functionality using Python (Django), created a user-friendly responsive front-end utilizing HTML, CSS, and Bootstrap. Managed database using SQLite 3 and performed API testing.",
+				tech: "Python (Django), HTML, CSS, Bootstrap, SQLite3, Postman",
+				achievement: "Full-stack Development",
+				role: "Full Stack Developer"
+			}
+		};
 
-		var is_firefox = navigator.userAgent.indexOf('Firefox') > -1;
-
-		$('.portfolio-section').find('ul a').on('click', function(event){
+		// Open project modal
+		$('.project-card-new').on('click', function(event){
 			event.preventDefault();
-			var selected_member = $(this).data('type');
-			$('.project-info-container.'+selected_member+'').addClass('slide-in');
-			$('.close-project').addClass('is-visible');
+			var projectId = $(this).data('project');
+			var project = projectDetails[projectId];
 			
-			// firefox transitions break when parent overflow is changed, so we need to wait for the end of the trasition to give the body an overflow hidden
-			if( is_firefox ) {
-				$('.portfolio-container').addClass('slide-out').one('webkitTransitionEnd otransitionend oTransitionEnd msTransitionEnd transitionend', function(){
-					$('.portfolio-container').addClass('overflow-hidden');
-				});
-			} else {
-				$('.portfolio-container').addClass('slide-out');
-				$('.portfolio-container').addClass('overflow-hidden');
+			if (project) {
+				var modalHTML = `
+					<img src="${project.image}" alt="${project.title}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 10px 10px 0 0;" />
+					<div style="padding: 20px;">
+						<h2 style="color: #333; margin-bottom: 15px; font-size: 26px; font-weight: 700; text-transform: uppercase;">${project.title}</h2>
+						<p style="color: #555; margin-bottom: 20px; line-height: 1.8; font-size: 15px;">${project.description}</p>
+						<div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee;">
+							<p style="margin-bottom: 10px;"><strong style="color: #333;">Technologies:</strong> <span style="color: #666;">${project.tech}</span></p>
+							<p style="margin-bottom: 10px;"><strong style="color: #333;">Key Achievement:</strong> <span style="color: #666;">${project.achievement}</span></p>
+							<p style="margin-bottom: 0;"><strong style="color: #333;">Role:</strong> <span style="color: #666;">${project.role}</span></p>
+						</div>
+					</div>
+				`;
+				$('#modalBody').html(modalHTML);
+				$('#projectModal').fadeIn(300);
+				$('body').addClass('overflow-hidden');
 			}
-			
-			if ($(window).width() < 1025) {
-				$('#back-mobile').css('pointer-events','none');
-			}
-			
-
 		});
 
-		/* ----------------------------------------------------------- */
-        /*  PORTFOLIO HIDE SLIDE
-        /* ----------------------------------------------------------- */
-
-		$(document).on('click', '.close-project, .portfolio-overlay', function(event){
-			event.preventDefault();
-			$('.project-info-container').removeClass('slide-in');
-			$('.close-project').removeClass('is-visible');
-			stop_videos();
-			$(".cd-stretchy-nav").removeClass('lighter-in-portfolio');
-			if( is_firefox ) {
-				$('.portfolio-container').removeClass('slide-out').one('webkitTransitionEnd otransitionend oTransitionEnd msTransitionEnd transitionend', function(){
-					$('.portfolio-container').removeClass('overflow-hidden');
-				});
-			} else {
-				$('.portfolio-container').removeClass('slide-out');
-				$('.portfolio-container').removeClass('overflow-hidden');
+		// Close modal
+		$('.modal-close, .project-modal').on('click', function(event){
+			if ($(event.target).hasClass('project-modal') || $(event.target).hasClass('modal-close')) {
+				event.preventDefault();
+				$('#projectModal').fadeOut(300);
+				$('body').removeClass('overflow-hidden');
 			}
-			
-			if ($(window).width() < 1025) {
-				$('#back-mobile').css('pointer-events','auto');
-			}
+		});
+		
+		// Prevent modal close when clicking inside
+		$('.modal-content').on('click', function(event){
+			event.stopPropagation();
 		});
 		
 		/* ----------------------------------------------------------- */
